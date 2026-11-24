@@ -1,0 +1,447 @@
+params:
+    HRES: 1440
+    VRES: 900
+    SCREENWIDTH: 88.6
+    IMAGE_SIZE_H: 0.5
+    IMAGE_OFFSET: 0.6
+    BUTTON_1: left
+    BUTTON_2: right
+    BUTTON_3: m
+    BUTTON_QUIT: q
+    BUTTON_NEXTPHASE: n
+    BUTTON_SCANNER: space
+    EXIT_AFTER_BREAK: false
+    FONT_COLOR: [1.0, 1.0, 1.0]
+    FONT_SIZE: 0.065
+    TEXTBOX_WIDTH: 1.5
+    #CSV sequence file. each line has two possible formats:
+    #Planet,game0_gain_chance,game0_gain_energy,game0_alien_chance,game1_gain_chance,game1_gain_energy,game1_alien_chance
+    #Trial,game#,swap
+    GLOBAL_CLOCK: true
+backgrounds:
+    - name: homebase
+      file: base_images/homebase.jpg
+    - name: stars
+      file: base_images/stars.png
+    - name: choice
+      file: new_bianca_images/choice_backdrop.png
+    - name: planet
+      file: new_bianca_images/here_are_your_cards_blank.png
+    - name: outoffuel
+      file: new_bianca_images/out_fuel_home_base.png
+    - name: tooslow
+      file: new_bianca_images/too_slow_blank.png
+    - name: travel
+      file: new_bianca_images/travel_to_new_planet_page.png
+    - name: wait
+      file: new_bianca_images/you_chose_to_wait_blank_page.png
+    - name: lost
+      file: new_bianca_images/you_lost_blank_page.png
+    - name: robbed
+      file: new_bianca_images/you_got_robbed_blank.png
+    - name: won
+      file: new_bianca_images/you_won_blank_page.png
+    - name: welcome
+      file: new_bianca_images/welcome_to_task.png
+    - name: instr1
+      file: new_bianca_images/instructions_1.png
+    - name: instr2
+      file: new_bianca_images/instructions_2.png
+    - name: instr3
+      file: new_bianca_images/instructions_3.png
+    - name: instr4
+      file: new_bianca_images/instructions_4.png
+    - name: instr5
+      file: new_bianca_images/instructions_5.png
+    - name: instr6
+      file: new_bianca_images/instructions_6.png
+    - name: instr7
+      file: new_bianca_images/instructions_7.png
+    - name: instr8
+      file: new_bianca_images/instructions_8.png
+    - name: instr9
+      file: new_bianca_images/instructions_9.png
+    - name: instr10
+      file: new_bianca_images/instructions_10.png
+    - name: test0
+      file: new_bianca_images/knowledge_test1.png
+    - name: testQ1
+      file: new_bianca_images/knowledge_testQ1.png
+    - name: testA1
+      file: new_bianca_images/knowledge_testA1.png
+    - name: testQ2
+      file: new_bianca_images/knowledge_testQ2.png
+    - name: testA2
+      file: new_bianca_images/knowledge_testA2.png
+    - name: testQ3
+      file: new_bianca_images/knowledge_testQ3.png
+    - name: testA3
+      file: new_bianca_images/knowledge_testA3.png
+    - name: testQ4
+      file: new_bianca_images/knowledge_testQ4.png
+    - name: testA4
+      file: new_bianca_images/knowledge_testA4.png
+    - name: testQ5
+      file: new_bianca_images/knowledge_testQ5.png
+    - name: testA5
+      file: new_bianca_images/knowledge_testA5.png
+    - name: testQ6
+      file: new_bianca_images/knowledge_testQ6.png
+    - name: testA6
+      file: new_bianca_images/knowledge_testA6.png
+    - name: testQ7
+      file: new_bianca_images/knowledge_testQ7.png
+    - name: testA7
+      file: new_bianca_images/knowledge_testA7.png
+    - name: testQ8
+      file: new_bianca_images/knowledge_testQ8.png
+    - name: testA8
+      file: new_bianca_images/knowledge_testA8.png
+    - name: testQ9
+      file: new_bianca_images/knowledge_testQ9.png
+    - name: testA9
+      file: new_bianca_images/knowledge_testA9.png
+    - name: letspractice
+      file: new_bianca_images/lets_practice.png
+    - name: goodluck
+      file: new_bianca_images/good_luck.png
+
+seq_phases:
+    - type: Planet
+      instrs:
+          - content:
+              - text: ""
+                pos: [0.0, 0.0]
+            time: initial
+            background: travel
+      conclusion:
+          loss:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+#              button: scanner
+              time: stim
+              background: outoffuel
+          success:
+              content:
+                - text: "You finished with #SUCCESS_ENERGY energy left!"
+                  pos: [0.0, 0.0]
+#              button: scanner
+              time: stim
+              background: stars
+      params:
+          max_energy: 5
+          wait_cost: 1
+          fail_cost: 2
+          #PROB_UNITS in gen_images.py: chunks of probability to assign. IE if 4, then probability will be broken into 25% chunks
+          min_starting_energy: 3
+          max_starting_energy: 3
+          num_breaks: 0
+          get_ready: true
+          idle_warning: 3
+          idle_text: "Please respond within 5 seconds of the choices appearing. If you continue to miss trials, the experiment will end early and you will be ineligble to continue."
+          has_initial_stim: True
+          left_game_loc: &leftgameloc [-0.5,0.0]
+          right_game_loc: &rightgameloc [0.5,0.0]
+          game_size: &gamesize [0.8,0.8]
+          energy_loc: &energyloc [0.7, 0.8]
+          energy_size: &energysize [0.8,0.1]
+          draw_response: True
+      templates:
+          planet:
+              content:
+                - text: ""
+                  pos: [0.0, 0.7]
+                - image: "new_bianca_images/energyBar_level#CURRENT_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+                - image: "drawn_images/#LEFT_IMAGE"
+                  pos: *leftgameloc
+                  size: *gamesize
+                - image: "drawn_images/#RIGHT_IMAGE"
+                  pos: *rightgameloc
+                  size: *gamesize
+              background: planet
+          trial:
+              content:
+                - image: "new_bianca_images/energyBar_level#CURRENT_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+                - image: "drawn_images/#LEFT_IMAGE"
+                  pos: *leftgameloc
+                  size: *gamesize
+                - image: "drawn_images/#RIGHT_IMAGE"
+                  pos: *rightgameloc
+                  size: *gamesize
+                - image: "drawn_images/#LEFT_HIGHLIGHT"
+                  pos: *leftgameloc
+                  size: *gamesize
+                - image: "drawn_images/#RIGHT_HIGHLIGHT"
+                  pos: *rightgameloc
+                  size: *gamesize
+                - text: "Day #TRIAL_NUM / 5"
+                  pos: [-0.9, 0.8]
+                  size: 0.2
+                  fontsize: 0.1
+              background: choice
+      results:
+          noresp:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+                - image: "new_bianca_images/energyBar_level#LAST_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+              background: tooslow
+          wait:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+                - image: "new_bianca_images/energyBar_level#LAST_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+              background: wait
+          success:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+                - image: "new_bianca_images/energyBar_level#LAST_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+                - image: "drawn_images/won_coins_#LAST_ENERGY_CHANGE.png"
+                  pos: *leftgameloc
+                  size: [0.5,0.5]
+              background: won
+          failure:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+                - image: "new_bianca_images/energyBar_level#LAST_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+                - image: "drawn_images/lost_coins_#LAST_ENERGY_CHANGE.png"
+                  pos: *leftgameloc
+                  size: [0.5,0.5]
+              background: lost
+          alien:
+              content:
+                - text: ""
+                  pos: [0.0, 0.0]
+                - image: "new_bianca_images/energyBar_level#LAST_ENERGY.png"
+                  pos: *energyloc
+                  size: *energysize
+              background: robbed
+      timing:
+          initial: [3.5]
+          #total time stimulus is on the screen
+          stim: [5]
+          #blank time after stimulus but response is still allowed
+          isi: [0]
+          #blank time after response is no longer allowed
+          #iti: [1,4,4,7]
+          iti: [1]
+          #time from stimulus appearing to response being accepted
+          response_delay: [0]
+          #whether to end stimulus as soon as response is received
+          end_on_response: False
+phases:
+    - type: Instrs
+      params:
+          num_breaks: 0
+          get_ready: false
+          idle_warning: 3
+          idle_text: "Please respond within 5 seconds of the choices appearing. If you continue to miss trials, the experiment will end early and you will be ineligble to continue."
+          wait_result: False
+          has_initial_stim: False
+      timing:
+          #total time stimulus is on the screen
+          stim: [5]
+          #blank time after stimulus but response is still allowed
+          isi: [0]
+          #blank time after response is no longer allowed
+          #iti: [1,4,4,7]
+          iti: [1]
+          #time from stimulus appearing to response being accepted
+          response_delay: [0]
+          #whether to end stimulus as soon as response is received
+          end_on_response: False
+      instrs:
+          - content:
+              - text: ""
+                pos: [0.0, 0.6]
+            button: scanner
+            background: welcome
+          - content:
+              - text: ""
+                pos: [0.0, 0.6]
+            button: scanner
+            background: instr1
+          - content:
+              - text: ""
+                pos: [0.0, 0.6]
+            button: scanner
+            background: instr2
+          - content:
+              - text: ""
+                pos: [0.0, 0.6]
+            button: scanner
+            background: instr3
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr4
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr5
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr6
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr7
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr8
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: instr9
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: test0
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ1
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA1
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ2
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA2
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ3
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA3
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ4
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA4
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ5
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA5
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ6
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA6
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ7
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA7
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ8
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA8
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testQ9
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: testA9
+          - content:
+              - text: ""
+                pos: [0.0, 0.7]
+            button: scanner
+            background: letspractice
+
+    - type: Sequence
+      file: practice.csv
+    - type: Instrs
+      params:
+          num_breaks: 0
+          get_ready: false
+          idle_warning: 3
+          idle_text: "Please respond within 5 seconds of the choices appearing. If you continue to miss trials, the experiment will end early and you will be ineligble to continue."
+          wait_result: False
+          has_initial_stim: False
+      timing:
+          #total time stimulus is on the screen
+          stim: [5]
+          #blank time after stimulus but response is still allowed
+          isi: [0]
+          #blank time after response is no longer allowed
+          #iti: [1,4,4,7]
+          iti: [1]
+          #time from stimulus appearing to response being accepted
+          response_delay: [0]
+          #whether to end stimulus as soon as response is received
+          end_on_response: False
+      instrs:
+          - content:
+              - text: "" # You're all done practicing! Let the experimenter know."
+                pos: [0.0, 0.6]
+            button: quit
+            background: goodluck
