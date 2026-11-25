@@ -1,0 +1,455 @@
+---
+title: "Trial-level Analysis"
+author: "Bianca Leonard"
+date: "`r Sys.Date()`"
+output:
+  html_document:    
+    number_sections: true
+    toc: true
+    toc_float: true
+---
+
+
+```{r organize-data, echo=FALSE}
+#bring together data 
+library(dplyr)
+
+#load data 
+folder <- "/Users/bianca/Mirror/GitHub/prey-foraging/WebZorn/data/ProlificParticipants/results_complete_for_logreg"
+files <- list.files(path = folder, pattern = "^results_complete_.*\\.csv$", full.names = TRUE)
+
+trial_data <- files %>%
+  lapply(read.csv, stringsAsFactors = FALSE) %>%
+  bind_rows()
+
+#merge data 
+redcap = read.csv("/Users/bianca/Mirror/GitHub/prey-foraging/WebZorn/data/ProlificParticipants/RedCapData/ZornBehavioralAnhedo_DATA_2025-10-21_1021.csv")
+
+redcap$subjectID = redcap$test_id
+# Step 1: Find subjectIDs with duplicates in REDCap
+duplicate_ids <- redcap %>%
+  count(subjectID) %>%
+  filter(n > 1) %>%
+  pull(subjectID)
+
+# Step 2: Remove duplicates from REDCap
+redcap_clean <- redcap %>%
+  filter(!subjectID %in% duplicate_ids)
+
+# Step 3: Remove duplicates from trial-level choice data
+data_clean <- trial_data %>%
+  filter(!subjectID %in% duplicate_ids)
+
+# Step 4: Merge clean trial-level data with clean REDCap data
+merged_data <- data_clean %>%
+  left_join(redcap_clean, by = "subjectID")
+
+# Confirm no duplicates remain in REDCap
+redcap_clean %>%
+  count(subjectID) %>%
+  filter(n > 1)   # should return 0 rows
+
+# Confirm merged_data has same number of rows as data_clean
+nrow(merged_data) == nrow(data_clean)  # should be TRUE
+
+merged_data$threat = (merged_data$alien_chance/100)
+
+#add prolific data 
+prolific_demo = read.csv("/Users/bianca/Mirror/GitHub/prey-foraging/WebZorn/data/ProlificParticipants/prolific_demos/combined_prolific_demographic_data.csv")
+
+prolific_demo$subjectID = prolific_demo$Participant.id
+
+#removing duplicates - this info is static 
+# Keep only the first row per subjectID
+prolific_demo_unique <- prolific_demo %>%
+  group_by(subjectID) %>%
+  slice(1) %>%
+  ungroup()
+
+# Step 3: Merge into your trial-level dataset
+merged_data <- merged_data %>%
+  left_join(prolific_demo_unique, by = "subjectID")
+
+
+library(lubridate)
+
+merged_data <- merged_data %>%
+  mutate(
+    batch_date = as.Date(Started.at)  # keeps only YYYY-MM-DD
+  )
+
+merged_data <- merged_data %>%
+  mutate(batch = factor(batch_date))
+
+data = merged_data
+
+
+#remove participants who didn't finish surveys 
+data = data %>%
+  filter(snaith_hamilton_pleasure_scale_complete == 2)
+```
+
+
+```{r recompute_quic, echo=FALSE}
+#recompute quic scales 
+
+#recompute quic total scares, fix the reverse coding 
+data <- data %>%
+  mutate(
+    quic_p1_fix  = quic_p1,
+    quic_p2_fix  = 1 - quic_p2,
+    quic_p3_fix  = quic_p3,
+    quic_p4_fix  = quic_p4,
+    quic_p5_fix  = quic_p5,
+    quic_p6_fix  = quic_p6,
+    quic_p7_fix  = quic_p7,
+    quic_p8_fix  = quic_p8,
+    quic_p9_fix  = quic_p9,
+    quic_p10_fix = quic_p10,
+    quic_p11_fix = 1 - quic_p11, quic_p12_fix = 1 - quic_p12, quic_p13_fix = 1 - quic_p13, quic_p14_fix = quic_p14, quic_p15_fix = quic_p15, quic_p16_fix = 1 - quic_p16, quic_p17_fix = quic_p17, quic_p18_fix = 1 - quic_p18, quic_p19_fix = 1 - quic_p19, quic_p20_fix = 1 - quic_p20, quic_p21_fix = 1 - quic_p21, quic_p22_fix = 1 - quic_p22, quic_p23_fix = 1 - quic_p23, quic_p24_fix = 1 - quic_p24, quic_p25_fix = 1 - quic_p25, quic_p26_fix = 1 - quic_p26, quic_p27_fix = 1 - quic_p27, quic_p28_fix = quic_p28, quic_p29_fix = 1 - quic_p29, quic_p30_fix = 1 - quic_p30, quic_p31_fix = 1 - quic_p31, quic_p32_fix = 1 - quic_p32, quic_p33_fix = 1 - quic_p33, quic_p34_fix = 1 - quic_p34, quic_p35_fix = 1 - quic_p35, quic_p36_fix = quic_p36, quic_p37_fix = 1 - quic_p37, quic_p38_fix = 1 - quic_p38)
+
+#recompute quic_scale1
+data <- data %>%
+  mutate(
+    quic_scale1 = 
+      quic_p1_fix + quic_p2_fix + quic_p3_fix + quic_p4_fix + quic_p5_fix +
+      quic_p6_fix + quic_p7_fix + quic_p8_fix + quic_p9_fix + quic_p10_fix +
+      quic_p11_fix + quic_p12_fix + quic_p13_fix + quic_p14_fix + quic_p15_fix +
+      quic_p16_fix + quic_p17_fix + quic_p18_fix + quic_p19_fix + quic_p20_fix +
+      quic_p21_fix + quic_p22_fix + quic_p23_fix + quic_p24_fix + quic_p25_fix +
+      quic_p26_fix + quic_p27_fix + quic_p28_fix + quic_p29_fix + quic_p30_fix +
+      quic_p31_fix + quic_p32_fix + quic_p33_fix + quic_p34_fix + quic_p35_fix +
+      quic_p36_fix + quic_p37_fix + quic_p38_fix, 
+    
+    quic_scale2 = quic_p1_fix + quic_p3_fix + quic_p4_fix + quic_p5_fix +
+                  quic_p6_fix + quic_p7_fix + quic_p9_fix + quic_p10_fix +
+                  quic_p14_fix, 
+    
+    quic_scale4 = quic_p18_fix + quic_p19_fix + quic_p21_fix + quic_p22_fix +
+                  quic_p28_fix + quic_p29_fix + quic_p30_fix,
+    
+    quic_scale5 = quic_p13_fix + quic_p20_fix + quic_p26_fix + quic_p27_fix +
+                  quic_p36_fix + quic_p37_fix + quic_p38_fix,
+    
+    quic_scale6 = quic_p23_fix + quic_p24_fix + quic_p25_fix
+  )
+
+
+#Calculate QUIC Factor Scores (Based on Bornstein lab, Yifei's study of n = 750)
+
+calcQUICFactorScores <- function(data, fieldPrefix = "quic_p", fieldPostfix = "_fix") {
+  # Define factor item lists
+  factorLists <- list(
+    sort(c(12, 23, 13, 21, 2, 19, 25, 20, 16, 24, 22, 37, 38, 30, 18, 26, 27, 11, 28)),
+    sort(c(5, 6, 9, 14, 3, 15, 7, 4, 8, 10, 1, 28)),
+    sort(c(34, 33, 32, 35, 11, 31)),
+    sort(c(26, 27, 29, 20)),
+    sort(c(10, 17)),
+    sort(c(37, 38, 36))
+  )
+
+  # Generate field names: quic_p1_fix to quic_p38_fix
+  fieldNames <- sapply(1:38, function(x) paste0(fieldPrefix, x, fieldPostfix))
+
+  # Initialize matrix to hold factor scores
+  subjectFactorScore <- matrix(NA, nrow = nrow(data), ncol = length(factorLists))
+
+  # Loop over each factor and compute scores
+  for (factorIdx in seq_along(factorLists)) {
+    thisFactorQs <- factorLists[[factorIdx]]
+    theseFieldNames <- fieldNames[thisFactorQs]
+    
+    # Sum over the selected columns, row-wise, ignoring NA
+    factorValues <- data[, theseFieldNames, drop = FALSE]
+    subjectFactorScore[, factorIdx] <- rowSums(factorValues, na.rm = TRUE)
+  }
+
+  # Assign column names like 'quic_factor_1', ..., 'quic_factor_6'
+  factorNames <- paste0("quic_factor_", seq_along(factorLists))
+  factorScoresDF <- as.data.frame(subjectFactorScore)
+  colnames(factorScoresDF) <- factorNames
+
+  # Combine original data with new factor score columns
+  newData <- cbind(data, factorScoresDF)
+
+  return(newData)
+}
+
+data_with_factors <- calcQUICFactorScores(data)
+
+data = data_with_factors
+
+```
+
+```{r recompute_anhedonia, echo=FALSE}
+#Recompute MASQ Scores
+
+# Forward- and reverse-coded MASQ item names
+masq_forwardCoded <- c('masq90_21', 'masq90_26', 'masq90_33', 'masq90_39', 
+                       'masq90_44', 'masq90_53', 'masq90_66', 'masq90_89')
+
+masq_reverseCoded <- c('masq90_1', 'masq90_14', 'masq90_18', 'masq90_23', 
+                       'masq90_27', 'masq90_30', 'masq90_35', 'masq90_36', 
+                       'masq90_40', 'masq90_49', 'masq_22', 'masq90_72', 
+                       'masq90_78', 'masq90_86')
+
+# Replace reverse-coded items with 6 - score
+reverse_coded_adjusted <- 6 - data[, masq_reverseCoded]
+
+# Sum the forward-coded items and adjusted reverse-coded items row-wise, handling NAs
+masqScores <- rowSums(data[, masq_forwardCoded], na.rm = TRUE) +
+              rowSums(reverse_coded_adjusted, na.rm = TRUE)
+
+#z-scoring
+data$masqAnhScore = masqScores
+data$masqAnhScore_z <- as.numeric(scale(masqScores)) 
+
+data$negative_retro = rowSums(data[, masq_forwardCoded], na.rm = TRUE)
+data$positive_retro = rowSums(data[, masq_reverseCoded], na.rm = TRUE)
+
+#Recompute DARS Scores
+
+# Find column names that start with "dars2_"
+dars2_cols <- grep("^dars2_", names(data), value = TRUE)
+
+# Define columns to exclude
+exclude <- c("dars2_1", "dars2_6", "dars2_11", "dars2_16")
+
+# Subset to include only the columns you want to sum
+dars2_include <- setdiff(dars2_cols, exclude)
+
+# Sum across rows
+data$dars2_total <- rowSums(data[, dars2_include], na.rm = TRUE)
+
+#DARS Factors 
+
+#z-score
+#remove subject with a score of zero
+
+data <- data %>% filter(dars2_total != 0)
+data$dars2_total_z = as.numeric(scale(data$dars2_total))
+
+sensory_vars = c('dars2_19', 'dars2_20', 'dars2_18', 'dars2_21', 'dars2_17')
+hobby_vars = c('dars2_5', 'dars2_4', 'dars2_3', 'dars2_2')
+social_food_vars = c('dars2_13', 'dars2_15', 'dars2_12', 'dars2_14', 'dars2_9', 'dars2_10', 'dars2_8', 'dars2_7')
+data$sensory_dars <- rowSums(data[, sensory_vars], na.rm = TRUE)
+data$hobby_dars <- rowSums(data[, hobby_vars], na.rm = TRUE)
+data$social_food_dars <- rowSums(data[, social_food_vars], na.rm = TRUE)
+
+
+#Recompute SHAPS Scores
+
+# Find column names that start with "shaps" followed by a number and an underscore
+shaps_cols <- grep("^shaps\\d+", names(data), value = TRUE)
+
+# Sum across rows
+data$SHAPS_total_fix <- rowSums(data[, shaps_cols], na.rm = TRUE)
+
+data$SHAPS_total_fix_z = as.numeric(scale(data$SHAPS_total_fix))
+```
+
+
+
+# vDiff effect 
+```{r echo=FALSE}
+library(lme4)
+
+vDiff_logistic <- glmer(
+  choice ~ vDiff + (1 | subjectID),
+  data = data,
+  family = binomial
+)
+
+summary(vDiff_logistic)
+
+#calculating mean vDiff and sem for participants
+
+#across all trials 
+mean_vdiff = mean(data$vDiff)
+vdiff_sd = sd(data$vDiff, na.rm = TRUE)
+vdiff_se = vdiff_sd / sqrt(length(data$vDiff))
+
+# Calculate subject-level means
+subject_means <- data %>%
+  group_by(subjectID) %>%
+  summarise(mean_vDiff = mean(vDiff, na.rm = TRUE))
+
+# Calculate statistics
+mean_vdiff <- mean(subject_means$mean_vDiff)
+vdiff_sd <- sd(subject_means$mean_vDiff, na.rm = TRUE)
+vdiff_se <- vdiff_sd / sqrt(nrow(subject_means))
+```
+
+# threat effect 
+```{r echo=FALSE}
+
+threat_logistic <- glmer(
+  choice ~ threat + (1 | subjectID),
+  data = data,
+  family = binomial
+)
+
+summary(threat_logistic)
+```
+# vDiff*QUIC F1,  threat 
+
+```{r eval=FALSE, include=FALSE}
+
+### --- ALL DATA --- ###
+
+# 1. Fit the null model (random intercept only)
+null_model <- glmer(choice ~ 1 + (1 | subjectID),
+                    data = data, family = binomial)
+
+#2. fit model of interest 
+logistic <- glmer(
+  choice ~ vDiff*quic_factor_1 + threat + (1 | subjectID),
+  data = data,
+  family = binomial
+)
+
+summary(logistic)
+
+# 3. Extract log-likelihoods
+ll.null <- logLik(null_model)
+ll.proposed <- logLik(logistic)
+
+# 4. McFadden's pseudo R^2
+pseudo_r2 <- as.numeric(1 - (ll.proposed/ll.null))
+pseudo_r2
+
+lr_stat <- 2 * (as.numeric(ll.proposed) - as.numeric(ll.null))
+p_value <- 1 - pchisq(lr_stat, df = 3) # df = number of added predictors
+p_value
+format.pval(p_value, digits = 3, scientific = TRUE)
+
+
+```
+
+# Threat*QUIC F1, vdiff
+```{r echo=FALSE}
+
+### --- ALL DATA --- ###
+
+# 1. Fit the null model (random intercept only)
+null_model <- glmer(choice ~ 1 + (1 | subjectID),
+                    data = data, family = binomial)
+
+#2. fit model of interest 
+logistic <- glmer(
+  choice ~ vDiff + quic_factor_1*threat + (1 | subjectID),
+  data = data,
+  family = binomial
+)
+
+summary(logistic)
+
+# 3. Extract log-likelihoods
+ll.null <- logLik(null_model)
+ll.proposed <- logLik(logistic)
+
+# 4. McFadden's pseudo R^2
+pseudo_r2 <- as.numeric(1 - (ll.proposed/ll.null))
+pseudo_r2
+
+lr_stat <- 2 * (as.numeric(ll.proposed) - as.numeric(ll.null))
+p_value <- 1 - pchisq(lr_stat, df = 3) # df = number of added predictors
+p_value
+format.pval(p_value, digits = 3, scientific = TRUE)
+
+```
+
+#RT ~ VDiff 
+
+```{r}
+data$abs_vDiff = abs(data$vDiff)
+data$log_rt_z = 
+rt_abs_vDiff = lm(rt ~ abs_vDiff, data = data)
+summary(rt_abs_vDiff)
+
+
+# Create the plot
+rt_abs_vdiff_scatter = ggplot(data, aes(x = abs_vDiff, y = rt)) +
+  geom_point(size =1, alpha = 0.01)+ 
+  geom_jitter( width = 0.01, size =1, alpha = 0.005) +
+  geom_smooth(method = "lm", se = TRUE) +
+    labs(
+    y = "Response Time (ms)", 
+    x = "abs(p(survive)-p(starve))")+ 
+  theme_classic(base_size = 20) +
+  theme(aspect.ratio = 1)
+
+rt_abs_vdiff_scatter
+
+#ggsave("rt_abs_vdiff_scatter.svg", rt_abs_vdiff_scatter)
+
+data$log_rt_z = scale(data$log_rt)
+log_rt_abs_vDiff = lm(log_rt_z ~ abs_vDiff, data = data)
+summary(log_rt_abs_vDiff)
+
+
+# Create the plot
+log_rt_abs_vdiff_scatter = ggplot(data, aes(x = abs_vDiff, y = log_rt_z)) +
+  geom_point(size =1, alpha = 0.01)+ 
+  geom_jitter( width = 0.01, size =1, alpha = 0.005) +
+  geom_smooth(method = "lm", se = TRUE) +
+    labs(
+    y = "z-score of log(Response Time (ms)) ", 
+    x = "abs(p(survive)-p(starve))")+ 
+  theme_classic(base_size = 20) +
+  theme(aspect.ratio = 1)
+
+log_rt_abs_vdiff_scatter
+
+ggsave("log_z_rt_abs_vdiff_scatter.svg", log_rt_abs_vdiff_scatter)
+```
+
+#RT ~ VDiff plus random effects
+
+```{r}
+library(lme4)
+library(lmerTest)
+library(ggplot2)
+data$abs_vDiff = abs(data$vDiff)
+
+# Mixed effects model: rt ~ abs_vDiff with random intercept for subjectID
+rt_abs_vDiff = lmer(rt ~ abs_vDiff + (1 | subjectID), data = data)
+summary(rt_abs_vDiff)
+
+# Create the plot
+rt_abs_vdiff_scatter = ggplot(data, aes(x = abs_vDiff, y = rt)) +
+  geom_point(size = 1, alpha = 0.01) +
+  geom_jitter(width = 0.01, size = 1, alpha = 0.005) +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    y = "Response Time (ms)",
+    x = "abs(p(survive)-p(starve))") +
+  theme_classic(base_size = 20) +
+  theme(aspect.ratio = 1)
+
+rt_abs_vdiff_scatter
+
+# ggsave("rt_abs_vdiff_scatter.svg", rt_abs_vdiff_scatter)
+
+data$log_rt_z = scale(data$log_rt)
+
+# Mixed effects model: log_rt_z ~ abs_vDiff with random intercept for subjectID
+log_rt_abs_vDiff = lmer(log_rt_z ~ abs_vDiff + (1 | subjectID), data = data)
+summary(log_rt_abs_vDiff)
+
+# Create the plot
+log_rt_abs_vdiff_scatter = ggplot(data, aes(x = abs_vDiff, y = log_rt_z)) +
+  geom_point(size = 1, alpha = 0.01) +
+  geom_jitter(width = 0.01, size = 1, alpha = 0.005) +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    y = "z-score of log(Response Time (ms))",
+    x = "abs(p(survive)-p(starve))") +
+  theme_classic(base_size = 20) +
+  theme(aspect.ratio = 1)
+
+log_rt_abs_vdiff_scatter
+
+ggsave("log_z_rt_abs_vdiff_scatter.svg", log_rt_abs_vdiff_scatter)
+```
+
