@@ -1,5 +1,7 @@
 # Leonard_etal_2027
-Revenge of the Zorn behavior paper - Leonard et al (2027) PNAS
+Leonard BT, Martínez-Ortíz MA, Bock J, Zhang Y, Flores S, Taylor DV, Glynn LM, Davis EP, Stern HS, Baram TZ, Hartley CA, Yassa MA*, Bornstein AM* (2027)
+Anhedonia modulates the effects of early-life unpredictability on threat-reward decision-making. 
+_Proceedings of the National Academy of Sciences_
 
 Motivational conflict challenge task based on Korn & Bach (2018, 2019)
 
